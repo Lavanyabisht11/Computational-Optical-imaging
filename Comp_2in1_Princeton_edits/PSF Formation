@@ -1,0 +1,39 @@
+from importlib.machinery import SourceFileLoader
+param = SourceFileLoader("param", "config/param_hs.py").load_module()
+import torch
+import types
+
+args = types.SimpleNamespace()
+args.device = 'cuda' if torch.cuda.is_available() else 'cpu'
+args.param = param
+
+# simple settings, matching what you want
+args.PSF_design = 'None'
+args.PSF_loss_weight = 0.0
+args.fab_reg_weight = 0.0
+args.sensor_noise = 0.0
+import torch
+DOE_phase = torch.zeros(1, 1, param.R, param.R, device=args.device)
+from models.forward import simulate_psf
+
+# depth list: here just use param.depth (defined in param_hs.py)
+psf_l, psf_r, height_map = simulate_psf(
+    DOE_phase,
+    args,
+    depth=param.depth,          # list of depths
+    propagator='ASM',
+    optics_gap=0,
+    zero_right=False,
+    quantization=0,
+    simulate_psf_r=True,
+)
+import matplotlib.pyplot as plt
+
+# shapes: [num_depths, num_wavelengths, H, W]
+psf_l_np = psf_l[0, 0].detach().cpu().numpy()
+psf_r_np = psf_r[0, 0].detach().cpu().numpy()
+
+plt.figure(figsize=(8,3))
+plt.subplot(1,2,1); plt.imshow(psf_l_np, cmap='gray'); plt.title('Left PSF'); plt.colorbar()
+plt.subplot(1,2,2); plt.imshow(psf_r_np, cmap='gray'); plt.title('Right PSF'); plt.colorbar()
+plt.tight_layout(); plt.show()
