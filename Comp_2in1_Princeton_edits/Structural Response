@@ -1,0 +1,17 @@
+file_name, capture_sum, capture_l, capture_r = load_tiff('captures/HS_S1_1.tif', trim_edge=False)
+capture_sum_viz = vis(
+    np.concatenate([capture_sum, capture_l, capture_r], -1),
+    mode='raw',
+    scale=1,
+    gamma=1,
+)
+def load_tiff(file_name, trim_edge = True):
+    file_name = file_name.replace('_1.tif','')
+    frame1 = np.array(Image.open(file_name+'_1.tif'),dtype='f')
+    frame2 = np.array(Image.open(file_name+'_2.tif'),dtype='f')
+    # TEMP: disable trimming to avoid empty images
+    # if trim_edge:
+    #     frame1 = frame1[714:-716,1836:-1836]
+    #     frame2 = frame2[714:-716,1836:-1836]
+    capture_sum = frame1
+    ...
